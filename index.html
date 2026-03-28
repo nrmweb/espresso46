@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espresso 46 — Halifax</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #f5f0e8;
+      --espresso:#1a0f08;
+      --brown:   #3d1f0d;
+      --caramel: #c07a3a;
+      --gold:    #d4a55a;
+      --rust:    #8b3a1a;
+      --warm-mid:#7a5c3a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--espresso);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 3rem;
+      background: linear-gradient(to bottom, rgba(26,15,8,.85) 0%, transparent 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; letter-spacing: .18em;
+      color: var(--gold); text-transform: uppercase;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem; letter-spacing: .15em;
+      color: var(--cream); opacity: .7;
+      text-decoration: none; text-transform: uppercase;
+      transition: opacity .2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 4rem 5rem 5rem;
+      position: relative; z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem; letter-spacing: .25em;
+      color: var(--caramel); text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0; animation: fadeUp .8s .2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.2rem, 5.5vw, 6rem);
+      font-weight: 900; line-height: 1.0;
+      color: var(--cream);
+      opacity: 0; animation: fadeUp .9s .4s forwards;
+    }
+    .hero-title em {
+      display: inline; font-style: italic;
+      color: var(--gold); font-weight: 400;
+    }
+
+    .hero-subtitle {
+      margin-top: 1.6rem;
+      font-size: 1.05rem; font-weight: 300; line-height: 1.75;
+      color: var(--cream); opacity: 0;
+      animation: fadeUp .9s .6s forwards;
+      max-width: 42ch;
+    }
+
+    .hero-cta {
+      margin-top: 2.2rem;
+      display: flex; gap: 1.5rem; align-items: center;
+      opacity: 0; animation: fadeUp .9s .8s forwards;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--caramel); color: var(--espresso);
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem; letter-spacing: .15em;
+      text-transform: uppercase; text-decoration: none;
+      padding: 1rem 2.2rem;
+      border: none; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .btn-primary:hover { background: var(--gold); transform: translateY(-2px); }
+    .btn-ghost {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem; letter-spacing: .12em;
+      text-transform: uppercase; text-decoration: none;
+      color: var(--cream); opacity: .6;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 2px;
+      transition: opacity .2s;
+    }
+    .btn-ghost:hover { opacity: 1; }
+
+    /* hero right — textured coffee visual */
+    .hero-right {
+      position: relative; overflow: hidden;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 80% at 55% 50%, #5c2a0e 0%, transparent 70%),
+        radial-gradient(ellipse 100% 100% at 100% 100%, #2a0d04 0%, transparent 60%);
+    }
+    /* big decorative number */
+    .hero-number {
+      position: absolute;
+      font-family: 'Playfair Display', serif;
+      font-size: 28vw; font-weight: 900;
+      color: rgba(255,255,255,.04);
+      right: -3vw; top: 50%; transform: translateY(-50%);
+      line-height: 1; pointer-events: none; user-select: none;
+      opacity: 0; animation: fadeIn 1.2s .5s forwards;
+    }
+    /* floating coffee cup illustration (SVG) */
+    .cup-wrap {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; animation: fadeIn 1s .7s forwards;
+    }
+    .cup-wrap svg { width: min(340px, 55%); filter: drop-shadow(0 20px 60px rgba(0,0,0,.7)); }
+
+    /* steam animation */
+    .steam path {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: steam 3s ease-in-out infinite;
+    }
+    .steam path:nth-child(2) { animation-delay: .6s; }
+    .steam path:nth-child(3) { animation-delay: 1.2s; }
+    @keyframes steam {
+      0%   { stroke-dashoffset: 60; opacity: 0; }
+      20%  { opacity: .6; }
+      100% { stroke-dashoffset: -60; opacity: 0; }
+    }
+
+    /* scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 5rem;
+      display: flex; align-items: center; gap: .8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem; letter-spacing: .2em;
+      color: var(--cream); opacity: .35; text-transform: uppercase;
+      opacity: 0; animation: fadeIn 1s 1.2s forwards;
+    }
+    .scroll-hint::before {
+      content: '';
+      display: block; width: 40px; height: 1px; background: currentColor;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--caramel);
+      padding: .9rem 0;
+      border-top: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      flex-shrink: 0;
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem; letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--espresso);
+      padding: 0 3rem;
+    }
+    .marquee-item span { margin-right: 3rem; opacity: .5; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ── STORY ── */
+    .story {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      min-height: 80vh;
+    }
+    .story-image-side {
+      background: var(--brown);
+      position: relative; overflow: hidden;
+    }
+    .story-image-side::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          transparent 0px, transparent 3px,
+          rgba(255,255,255,.015) 3px, rgba(255,255,255,.015) 6px
+        ),
+        radial-gradient(ellipse at 30% 70%, #7a3010 0%, transparent 60%);
+    }
+    .story-image-inner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .big-italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: clamp(5rem, 10vw, 11rem);
+      font-weight: 400; color: var(--cream); opacity: .08;
+      line-height: .9; user-select: none;
+    }
+    .story-text-side {
+      padding: 7rem 5rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem; letter-spacing: .25em;
+      color: var(--caramel); text-transform: uppercase;
+      margin-bottom: 1.8rem;
+    }
+    .story-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 700; line-height: 1.1;
+      color: var(--cream); margin-bottom: 1.8rem;
+    }
+    .story-heading em { font-style: italic; color: var(--gold); }
+    .story-body {
+      font-size: 1.1rem; font-weight: 300; line-height: 1.9;
+      color: var(--cream); opacity: .8;
+      max-width: 45ch;
+    }
+    .story-body + .story-body { margin-top: 1.2rem; }
+    .story-sig {
+      margin-top: 3rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.6rem;
+      color: var(--gold); opacity: .85;
+    }
+
+    /* ── MENU HIGHLIGHTS ── */
+    .menu-section {
+      padding: 8rem 5rem;
+      background: var(--brown);
+      position: relative; overflow: hidden;
+    }
+    .menu-section::before {
+      content: 'MENU';
+      position: absolute; right: -2rem; top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-family: 'Playfair Display', serif;
+      font-size: 12rem; font-weight: 900;
+      color: rgba(255,255,255,.03);
+      pointer-events: none;
+    }
+    .menu-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .menu-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 900; color: var(--cream);
+    }
+    .menu-heading em { font-style: italic; color: var(--gold); }
+    .menu-note {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem; letter-spacing: .12em;
+      color: var(--cream); opacity: .4;
+      text-align: right; max-width: 20ch;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,.08);
+    }
+    .menu-item {
+      background: var(--brown);
+      padding: 2.5rem 2rem;
+      transition: background .25s;
+    }
+    .menu-item:hover { background: #4a2510; }
+    .menu-item-category {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem; letter-spacing: .22em;
+      color: var(--caramel); text-transform: uppercase;
+      margin-bottom: .8rem;
+    }
+    .menu-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--cream); margin-bottom: .6rem;
+    }
+    .menu-item-desc {
+      font-size: .95rem; font-weight: 300; line-height: 1.6;
+      color: var(--cream); opacity: .6;
+    }
+
+    /* ── VISIT ── */
+    .visit {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .visit-map-side {
+      background: #2a1308;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 6rem 4rem;
+      gap: 2rem;
+      position: relative; overflow: hidden;
+    }
+    /* simple map pin illustration */
+    .pin-circle {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      border: 1px solid var(--caramel);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .pin-circle::after {
+      content: '';
+      position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%);
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 28px solid var(--caramel);
+    }
+    .pin-inner {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; font-weight: 900; color: var(--caramel);
+    }
+    .visit-address {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 300;
+      color: var(--cream); opacity: .8;
+      text-align: center; line-height: 1.7;
+      margin-top: 2.5rem;
+    }
+    .visit-address strong { color: var(--gold); font-weight: 500; }
+
+    .visit-info-side {
+      padding: 7rem 5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 3rem;
+    }
+    .visit-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900; color: var(--cream);
+    }
+    .visit-heading em { font-style: italic; color: var(--gold); }
+
+    .hours-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .hours-row {
+      display: flex; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding-bottom: .8rem;
+    }
+    .hours-day {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem; letter-spacing: .12em;
+      color: var(--cream); opacity: .5; text-transform: uppercase;
+    }
+    .hours-time {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; color: var(--gold);
+    }
+
+    .phone-link {
+      display: inline-flex; align-items: center; gap: .8rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--caramel);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .phone-link:hover { color: var(--gold); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0e0704;
+      padding: 4rem 5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-style: italic; font-weight: 400;
+      color: var(--gold); letter-spacing: .05em;
+    }
+    .footer-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem; letter-spacing: .12em;
+      color: var(--cream); opacity: .25;
+    }
+    .footer-socials { display: flex; gap: 1.5rem; }
+    .footer-socials a {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem; letter-spacing: .12em;
+      color: var(--cream); opacity: .4;
+      text-decoration: none; text-transform: uppercase;
+      transition: opacity .2s;
+    }
+    .footer-socials a:hover { opacity: 1; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 8rem 2.5rem 5rem; }
+      .story, .visit { grid-template-columns: 1fr; }
+      .story-image-side { height: 300px; }
+      .story-text-side, .visit-info-side { padding: 4rem 2.5rem; }
+      .menu-section { padding: 5rem 2.5rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .menu-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .visit-map-side { padding: 4rem 2.5rem; }
+      footer { flex-direction: column; gap: 2rem; text-align: center; }
+      .scroll-hint { left: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Espresso 46</div>
+  <ul class="nav-links">
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Halifax · North End · Est. 2017</p>
+    <h1 class="hero-title">
+      Italian <em>espresso,</em><br>Halifax soul.
+    </h1>
+    <p class="hero-subtitle">
+      A little window on Isleville Street where Federico crafts each cup
+      with the warmth of an Italian espresso bar — and the spirit of the north end.
+    </p>
+    <div class="hero-cta">
+      <a href="#visit" class="btn-primary">Find Us</a>
+      <a href="#menu" class="btn-ghost">See the Menu</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-number">46</div>
+    <div class="cup-wrap">
+      <!-- Hand-drawn style espresso cup SVG -->
+      <svg viewBox="0 0 300 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- steam -->
+        <g class="steam" stroke="#d4a55a" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7">
+          <path d="M120 40 Q115 25 120 12 Q125 0 120 -10"/>
+          <path d="M150 50 Q145 32 150 18 Q155 5 150 -8"/>
+          <path d="M180 38 Q176 22 180 10 Q184 -2 180 -14"/>
+        </g>
+        <!-- saucer -->
+        <ellipse cx="150" cy="270" rx="100" ry="18" fill="#3d1f0d" stroke="#7a5c3a" stroke-width="1.5"/>
+        <ellipse cx="150" cy="268" rx="85" ry="13" fill="#2a1308"/>
+        <!-- cup body -->
+        <path d="M80 150 Q78 240 150 255 Q222 240 220 150 Z" fill="#3d1f0d" stroke="#7a5c3a" stroke-width="1.5"/>
+        <!-- cup rim -->
+        <ellipse cx="150" cy="150" rx="70" ry="16" fill="#4a2510" stroke="#7a5c3a" stroke-width="1.5"/>
+        <!-- coffee surface -->
+        <ellipse cx="150" cy="150" rx="60" ry="12" fill="#1a0f08"/>
+        <!-- latte art - simple rosette -->
+        <ellipse cx="150" cy="150" rx="35" ry="7" fill="none" stroke="#c07a3a" stroke-width="1" opacity=".6"/>
+        <path d="M130 150 Q140 144 150 150 Q160 156 170 150" stroke="#c07a3a" stroke-width="1" opacity=".5" fill="none"/>
+        <path d="M135 147 Q142 142 150 147 Q158 152 165 147" stroke="#c07a3a" stroke-width=".8" opacity=".4" fill="none"/>
+        <!-- handle -->
+        <path d="M220 170 Q260 170 260 200 Q260 230 220 230" stroke="#7a5c3a" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M220 176 Q252 176 252 200 Q252 224 220 224" stroke="#2a1308" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Espresso<span>✦</span></div>
+    <div class="marquee-item">Cappuccino<span>✦</span></div>
+    <div class="marquee-item">Cortado<span>✦</span></div>
+    <div class="marquee-item">Americano<span>✦</span></div>
+    <div class="marquee-item">Almond Croissant<span>✦</span></div>
+    <div class="marquee-item">Bomboloni<span>✦</span></div>
+    <div class="marquee-item">Cinnamon Bun<span>✦</span></div>
+    <div class="marquee-item">Macchiato<span>✦</span></div>
+    <div class="marquee-item">Espresso<span>✦</span></div>
+    <div class="marquee-item">Cappuccino<span>✦</span></div>
+    <div class="marquee-item">Cortado<span>✦</span></div>
+    <div class="marquee-item">Americano<span>✦</span></div>
+    <div class="marquee-item">Almond Croissant<span>✦</span></div>
+    <div class="marquee-item">Bomboloni<span>✦</span></div>
+    <div class="marquee-item">Cinnamon Bun<span>✦</span></div>
+    <div class="marquee-item">Macchiato<span>✦</span></div>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="story-image-side">
+    <div class="story-image-inner">
+      <div class="big-italic">caffe</div>
+    </div>
+  </div>
+  <div class="story-text-side">
+    <p class="section-label">Our Story</p>
+    <h2 class="story-heading">Born in <em>Prato,</em><br>brewed in Halifax.</h2>
+    <p class="story-body">
+      Federico Pasquinelli grew up playing among bags of coffee beans in his family's Italian espresso bar.
+      After years roasting, repairing machines, and training baristas across Australia, he brought that
+      passion to a brick warehouse on Isleville Street.
+    </p>
+    <p class="story-body">
+      Named for Valentino Rossi's legendary racing number, Espresso 46 is more than a café —
+      it's a small corner of Italy in the heart of Halifax's north end. Come for the coffee. Stay for the feeling.
+    </p>
+    <p class="story-sig">— Federico</p>
+  </div>
+</section>
+
+<!-- MENU HIGHLIGHTS -->
+<section class="menu-section" id="menu">
+  <div class="menu-header">
+    <h2 class="menu-heading">Our<br><em>favourites.</em></h2>
+    <p class="menu-note">Beans sourced from<br>Java Blend Coffee, Halifax</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-item">
+      <p class="menu-item-category">Espresso</p>
+      <p class="menu-item-name">Cortado</p>
+      <p class="menu-item-desc">Equal parts espresso and steamed milk. Simple, balanced, perfect.</p>
+    </div>
+    <div class="menu-item">
+      <p class="menu-item-category">Espresso</p>
+      <p class="menu-item-name">Cappuccino</p>
+      <p class="menu-item-desc">Rich espresso crowned with velvety microfoam. A north-end classic.</p>
+    </div>
+    <div class="menu-item">
+      <p class="menu-item-category">Espresso</p>
+      <p class="menu-item-name">Americano</p>
+      <p class="menu-item-desc">Smooth, bold, and consistently rated the best in Halifax.</p>
+    </div>
+    <div class="menu-item">
+      <p class="menu-item-category">Pastry</p>
+      <p class="menu-item-name">Almond Croissant</p>
+      <p class="menu-item-desc">Flaky, buttery, and filled with almond cream. The one they come back for.</p>
+    </div>
+    <div class="menu-item">
+      <p class="menu-item-category">Pastry</p>
+      <p class="menu-item-name">Bomboloni</p>
+      <p class="menu-item-desc">Traditional Italian doughnuts filled with pastry cream. Sell out fast — arrive early.</p>
+    </div>
+    <div class="menu-item">
+      <p class="menu-item-category">Pastry</p>
+      <p class="menu-item-name">Cinnamon Bun</p>
+      <p class="menu-item-desc">Lightly sweet, crispy-topped, perfectly airy. The stuff of legends.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+  <div class="visit-map-side">
+    <div class="pin-circle">
+      <span class="pin-inner">46</span>
+    </div>
+    <div class="visit-address">
+      <strong>2867 Isleville Street</strong><br>
+      Halifax, Nova Scotia<br>
+      NS B3K 4H1<br><br>
+      <strong>+1 902-989-3167</strong>
+    </div>
+  </div>
+  <div class="visit-info-side">
+    <div>
+      <p class="section-label">Hours</p>
+      <h2 class="visit-heading">Come find<br><em>us.</em></h2>
+    </div>
+    <div class="hours-grid">
+      <div class="hours-row">
+        <span class="hours-day">Monday – Friday</span>
+        <span class="hours-time">7:00 am – 5:00 pm</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Saturday</span>
+        <span class="hours-time">8:00 am – 4:00 pm</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Sunday</span>
+        <span class="hours-time">Closed</span>
+      </div>
+    </div>
+    <a href="tel:+19029893167" class="phone-link">
+      ☎ &nbsp;+1 902-989-3167
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Espresso 46</div>
+  <p class="footer-copy">© 2025 Espresso 46 · Halifax, NS</p>
+  <div class="footer-socials">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+  </div>
+</footer>
+
+</body>
+</html>
